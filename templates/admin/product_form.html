@@ -1,0 +1,142 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-head__title">{{.Title}}</h1>
+		<p class="page-head__subtitle">{{if .IsEdit}}A atualização é aplicada de imediato.{{else}}Preencha os dados do novo produto.{{end}}</p>
+	</div>
+	<a class="btn btn--ghost" href="/admin/produtos">Voltar</a>
+</div>
+
+<form method="post" action="{{if .IsEdit}}/admin/produtos/{{.Product.ID}}/salvar{{else}}/admin/produtos/salvar{{end}}" class="form" novalidate>
+	<div class="form-grid">
+		<div class="form-col">
+			<h2 class="form-col__title">Informações</h2>
+
+			<div class="form__field">
+				<label class="form__label" for="name">Nome *</label>
+				<input class="form__input" type="text" id="name" name="name" value="{{.Product.Name}}" required data-slug-source>
+				{{if index .Errors "name"}}<span class="form__error">{{index .Errors "name"}}</span>{{end}}
+			</div>
+
+			<div class="form__field">
+				<label class="form__label" for="slug">Slug</label>
+				<input class="form__input" type="text" id="slug" name="slug" value="{{.Product.Slug}}" data-slug-target>
+				{{if index .Errors "slug"}}<span class="form__error">{{index .Errors "slug"}}</span>{{end}}
+			</div>
+
+			<div class="form__field">
+				<label class="form__label" for="description">Descrição</label>
+				<textarea class="form__input" id="description" name="description" rows="6">{{.Product.Description}}</textarea>
+			</div>
+		</div>
+
+		<div class="form-col">
+			<h2 class="form-col__title">Preço &amp; categoria</h2>
+
+			<div class="form-row">
+				<div class="form__field">
+					<label class="form__label" for="price">Preço (Kz) *</label>
+					<input class="form__input" type="text" id="price" name="price" value="{{printf "%.2f" .Product.Price}}" required inputmode="decimal">
+					{{if index .Errors "price"}}<span class="form__error">{{index .Errors "price"}}</span>{{end}}
+				</div>
+				<div class="form__field">
+					<label class="form__label" for="compare_price">Preço anterior (Kz)</label>
+					<input class="form__input" type="text" id="compare_price" name="compare_price" value="{{printf "%.2f" .Product.ComparePrice}}" inputmode="decimal">
+					{{if index .Errors "compare_price"}}<span class="form__error">{{index .Errors "compare_price"}}</span>{{end}}
+				</div>
+			</div>
+
+			<div class="form__field">
+				<label class="form__label" for="category_id">Categoria</label>
+				<select class="form__input" id="category_id" name="category_id">
+					<option value="">— Sem categoria —</option>
+					{{range .Categories}}
+					<option value="{{.ID}}" {{if eq (derefI64 $.Product.CategoryID) .ID}}selected{{end}}>{{.Name}}</option>
+					{{end}}
+				</select>
+			</div>
+
+			<div class="form__field">
+				<label class="form__label" for="stock">Estoque total</label>
+				<input class="form__input" type="number" id="stock" name="stock" value="{{.Product.Stock}}" min="0">
+				{{if index .Errors "stock"}}<span class="form__error">{{index .Errors "stock"}}</span>{{end}}
+			</div>
+
+			<div class="form__checks">
+				<label class="check">
+					<input type="checkbox" name="status" value="1" {{if .Product.Status}}checked{{end}}>
+					<span>Produto ativo</span>
+				</label>
+				<label class="check">
+					<input type="checkbox" name="featured" value="1" {{if .Product.Featured}}checked{{end}}>
+					<span>Em destaque na loja</span>
+				</label>
+			</div>
+		</div>
+	</div>
+
+	<div class="form-section">
+		<div class="form-section__head">
+			<div>
+				<h2 class="form-section__title">Imagens</h2>
+				<p class="form-section__hint">URLs de imagem. A primeira é a imagem principal.</p>
+			</div>
+			<button class="btn btn--ghost btn--sm" type="button" data-add-image>+ Adicionar imagem</button>
+		</div>
+		<div id="image-rows">
+			{{if .Product.Images}}
+				{{range .Product.Images}}
+				<div class="image-row">
+					<input class="form__input" type="url" name="images" value="{{.}}" placeholder="https://imagem.com/foto.jpg">
+					<button class="btn btn--ghost btn--sm" type="button" data-remove-row title="Remover">×</button>
+				</div>
+				{{end}}
+			{{else}}
+			<div class="image-row">
+				<input class="form__input" type="url" name="images" value="" placeholder="https://imagem.com/foto.jpg">
+				<button class="btn btn--ghost btn--sm" type="button" data-remove-row title="Remover">×</button>
+			</div>
+			{{end}}
+		</div>
+	</div>
+
+	<div class="form-section">
+		<div class="form-section__head">
+			<div>
+				<h2 class="form-section__title">Variantes</h2>
+				<p class="form-section__hint">Combinações de tamanho e cor com estoque individual.</p>
+			</div>
+			<button class="btn btn--ghost btn--sm" type="button" data-add-variant>+ Adicionar variante</button>
+		</div>
+		<div class="table-scroll">
+		<table class="table table--variants" id="variant-table">
+			<thead>
+				<tr><th>Tamanho</th><th>Cor</th><th>Estoque</th><th></th></tr>
+			</thead>
+			<tbody>
+				{{if .Product.Variants}}
+					{{range .Product.Variants}}
+					<tr class="variant-row">
+						<td><input class="form__input" type="text" name="vsize" value="{{.Size}}" placeholder="M"></td>
+						<td><input class="form__input" type="text" name="vcolor" value="{{.Color}}" placeholder="Preto"></td>
+						<td><input class="form__input" type="number" name="vstock" value="{{.Stock}}" min="0"></td>
+						<td><button class="btn btn--ghost btn--sm" type="button" data-remove-row title="Remover">×</button></td>
+					</tr>
+					{{end}}
+				{{else}}
+				<tr class="variant-row">
+					<td><input class="form__input" type="text" name="vsize" value="" placeholder="M"></td>
+					<td><input class="form__input" type="text" name="vcolor" value="" placeholder="Preto"></td>
+					<td><input class="form__input" type="number" name="vstock" value="0" min="0"></td>
+					<td><button class="btn btn--ghost btn--sm" type="button" data-remove-row title="Remover">×</button></td>
+				</tr>
+				{{end}}
+			</tbody>
+		</table>
+		</div>
+	</div>
+
+	<div class="form-actions">
+		<a class="btn btn--ghost" href="/admin/produtos">Cancelar</a>
+		<button class="btn btn--primary" type="submit">{{if .IsEdit}}Guardar alterações{{else}}Criar produto{{end}}</button>
+	</div>
+</form>

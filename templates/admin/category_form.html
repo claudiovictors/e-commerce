@@ -1,0 +1,42 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-head__title">{{.Title}}</h1>
+	</div>
+	<a class="btn btn--ghost" href="/admin/categorias">Voltar</a>
+</div>
+
+<form method="post" action="{{if .IsEdit}}/admin/categorias/{{.Category.ID}}/salvar{{else}}/admin/categorias/salvar{{end}}" class="form form--narrow" novalidate>
+	<div class="form__field">
+		<label class="form__label" for="name">Nome *</label>
+		<input class="form__input" type="text" id="name" name="name" value="{{.Category.Name}}" required data-slug-source>
+		{{if index .Errors "name"}}<span class="form__error">{{index .Errors "name"}}</span>{{end}}
+	</div>
+
+	<div class="form__field">
+		<label class="form__label" for="slug">Slug</label>
+		<input class="form__input" type="text" id="slug" name="slug" value="{{.Category.Slug}}" data-slug-target>
+		{{if index .Errors "slug"}}<span class="form__error">{{index .Errors "slug"}}</span>{{end}}
+	</div>
+
+	<div class="form__field">
+		<label class="form__label" for="description">Descrição</label>
+		<textarea class="form__input" id="description" name="description" rows="4">{{.Category.Description}}</textarea>
+	</div>
+
+	<div class="form__field">
+		<label class="form__label" for="image">Imagem (URL)</label>
+		<input class="form__input" type="url" id="image" name="image" value="{{.Category.Image}}">
+	</div>
+
+	<div class="form__checks">
+		<label class="check">
+			<input type="checkbox" name="status" value="1" {{if .Category.Status}}checked{{end}}>
+			<span>Categoria ativa</span>
+		</label>
+	</div>
+
+	<div class="form-actions">
+		<a class="btn btn--ghost" href="/admin/categorias">Cancelar</a>
+		<button class="btn btn--primary" type="submit">{{if .IsEdit}}Guardar alterações{{else}}Criar categoria{{end}}</button>
+	</div>
+</form>

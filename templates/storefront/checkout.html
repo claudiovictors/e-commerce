@@ -1,0 +1,133 @@
+<section style="padding: 2.5rem 0 5rem 0;">
+	<div class="vestra-container">
+		<div style="margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+			<span class="section-eyebrow">Checkout</span>
+			<h1 class="section-title">Finalizar Pedido</h1>
+		</div>
+
+		{{if index .Errors "general"}}
+		<div class="flash flash--error" style="margin-bottom: 1.5rem;">{{index .Errors "general"}}</div>
+		{{end}}
+
+		<div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); padding: 1.25rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+			<div style="display: flex; align-items: center; gap: 0.75rem;">
+				<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+				<div>
+					<strong style="font-size: 13px;">{{.Customer.Name}}</strong>
+					<span style="font-size: 12px; color: var(--text-muted); display: block;">{{.Customer.Email}}</span>
+				</div>
+			</div>
+			<a href="/conta" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 11px;">A minha conta</a>
+		</div>
+
+		<div class="cart-grid">
+			<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+				<form action="/checkout" method="post" id="checkout-form" novalidate style="display: contents;">
+					<div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); padding: 1.75rem;">
+						<div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+							<span style="width: 22px; height: 22px; border-radius: 50%; background-color: var(--bg-dark); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600;">1</span>
+							<h2 style="font-size: 13px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;">Morada de entrega</h2>
+						</div>
+
+						<div style="display: grid; gap: 1rem;">
+							<div>
+								<label style="display: block; font-size: 11px; text-transform: uppercase; margin-bottom: 0.35rem; color: var(--text-muted);" for="c-address">Endereço</label>
+								<input type="text" id="c-address" name="address" value="{{.Input.Address}}" style="width: 100%; padding: 0.75rem; border: 1px solid {{if index .Errors "address"}}var(--accent-red){{else}}var(--border-color){{end}}; background-color: var(--bg-card);" autocomplete="street-address">
+								{{if index .Errors "address"}}<span style="font-size: 11px; color: var(--accent-red); margin-top: 0.25rem; display: block;">{{index .Errors "address"}}</span>{{end}}
+							</div>
+
+							<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+								<div>
+									<label style="display: block; font-size: 11px; text-transform: uppercase; margin-bottom: 0.35rem; color: var(--text-muted);" for="c-city">Cidade</label>
+									<input type="text" id="c-city" name="city" value="{{.Input.City}}" style="width: 100%; padding: 0.75rem; border: 1px solid {{if index .Errors "city"}}var(--accent-red){{else}}var(--border-color){{end}}; background-color: var(--bg-card);" autocomplete="address-level2">
+									{{if index .Errors "city"}}<span style="font-size: 11px; color: var(--accent-red); margin-top: 0.25rem; display: block;">{{index .Errors "city"}}</span>{{end}}
+								</div>
+								<div>
+									<label style="display: block; font-size: 11px; text-transform: uppercase; margin-bottom: 0.35rem; color: var(--text-muted);" for="c-province">Província</label>
+									<input type="text" id="c-province" name="province" value="{{.Input.Province}}" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); background-color: var(--bg-card);" autocomplete="address-level1">
+								</div>
+							</div>
+
+							<div>
+								<label style="display: block; font-size: 11px; text-transform: uppercase; margin-bottom: 0.35rem; color: var(--text-muted);" for="c-country">País</label>
+								<select id="c-country" name="country" style="width: 100%; padding: 0.75rem; border: 1px solid {{if index .Errors "country"}}var(--accent-red){{else}}var(--border-color){{end}}; background-color: var(--bg-card); font-size: 12px;" autocomplete="country-name">
+									<option value="">Selecione o país</option>
+									{{range .Countries}}
+									<option value="{{.}}" {{if eq $.Input.Country .}}selected{{end}}>{{.}}</option>
+									{{end}}
+								</select>
+								{{if index .Errors "country"}}<span style="font-size: 11px; color: var(--accent-red); margin-top: 0.25rem; display: block;">{{index .Errors "country"}}</span>{{end}}
+							</div>
+						</div>
+					</div>
+
+					<div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); padding: 1.75rem;">
+						<div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+							<span style="width: 22px; height: 22px; border-radius: 50%; background-color: var(--bg-dark); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600;">2</span>
+							<h2 style="font-size: 13px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;">Método de pagamento</h2>
+						</div>
+
+						<div style="display: flex; flex-direction: column; gap: 0.5rem;">
+							{{range .Methods}}
+							<label style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border: 1px solid {{if eq $.PaymentMethod .Code}}var(--text-primary){{else}}var(--border-color){{end}}; cursor: pointer; background-color: var(--bg-card);">
+								<input type="radio" name="payment" value="{{.Code}}" {{if eq $.PaymentMethod .Code}}checked{{end}} style="accent-color: var(--text-primary);">
+								<div style="flex: 1;">
+									<strong style="font-size: 13px;">{{.Name}}{{if .Badge}} <span style="font-size: 10px; background: var(--bg-dark); color: var(--text-light); padding: 0.15rem 0.4rem; border-radius: 2px; margin-left: 0.35rem;">{{.Badge}}</span>{{end}}</strong>
+									<small style="display: block; font-size: 11px; color: var(--text-muted); margin-top: 0.15rem;">{{.Description}}</small>
+								</div>
+							</label>
+							{{end}}
+						</div>
+						{{if index .Errors "payment"}}<span style="font-size: 11px; color: var(--accent-red); margin-top: 0.5rem; display: block;">{{index .Errors "payment"}}</span>{{end}}
+					</div>
+				</form>
+			</div>
+
+			<div>
+				<div class="summary-card" style="position: sticky; top: 2rem;">
+					<h3 style="font-size: 13px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+						Resumo da Compra
+					</h3>
+
+					<div style="display: flex; flex-direction: column; gap: 0.75rem;">
+						{{range .Lines}}
+						<div style="display: flex; gap: 0.75rem; align-items: center;">
+							{{if $line := .}}
+							<div style="flex: 1; font-size: 12px;">
+								<div style="font-weight: 500;">{{.Product.Name}}</div>
+								<div style="color: var(--text-muted); font-size: 10.5px;">{{.Quantity}}× {{if .Size}}Tam. {{.Size}}{{end}}{{if and .Size .Color}} · {{end}}{{if .Color}}{{.Color}}{{end}}</div>
+							</div>
+							<span style="font-size: 12px; font-weight: 600;">{{money (mulf .Product.Price .Quantity)}}</span>
+							{{end}}
+						</div>
+						{{end}}
+					</div>
+
+					<div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem;">
+						<div class="summary-row">
+							<span>Subtotal</span>
+							<span>{{money .Subtotal}}</span>
+						</div>
+						<div class="summary-row">
+							<span>Frete</span>
+							{{if eq .Shipping 0.0}}
+							<span style="color: var(--accent-green); font-weight: 600;">Grátis</span>
+							{{else}}
+							<span>{{money .Shipping}}</span>
+							{{end}}
+						</div>
+						<div class="summary-total">
+							<span>Total a Pagar</span>
+							<span>{{money .Total}}</span>
+						</div>
+					</div>
+
+					<button type="submit" form="checkout-form" class="btn btn-primary btn-full" style="padding: 1.1rem; margin-top: 1rem;">
+						Confirmar Pedido
+					</button>
+					<p style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 0.75rem;">Pagamento seguro após confirmação.</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>

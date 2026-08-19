@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{{if .Title}}{{.Title}} · Admin{{else}}Admin{{end}} — {{.StoreName}}</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171614'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/static/css/admin.css">
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body class="admin">
+	<header class="topbar">
+		<button id="menu-toggle" class="topbar__btn" aria-label="Abrir menu" aria-expanded="false">
+			<span></span><span></span><span></span>
+		</button>
+		<nav class="topbar__breadcrumb" aria-label="Localização">
+			<a class="crumb-home" href="/admin">{{.StoreName}}</a>
+			<span class="crumb-sep" aria-hidden="true">/</span>
+			<span>{{if .Title}}{{.Title}}{{else}}Admin{{end}}</span>
+		</nav>
+		<div class="topbar__right">
+			<span class="topbar__user">
+				<span class="avatar" aria-hidden="true">{{index .AdminName 0}}</span>
+				{{.AdminName}}
+			</span>
+			<form method="post" action="/admin/logout">
+				<button class="btn btn--ghost btn--sm" type="submit">Sair</button>
+			</form>
+		</div>
+	</header>
+
+	<div class="shell">
+		<aside id="sidebar" class="sidebar" aria-label="Menu de administração">
+			<div class="sidebar__brand">
+				<span class="brand-mark" aria-hidden="true">V</span>
+				<span class="brand-name">VESTRA</span>
+				<span class="brand-admin">admin</span>
+			</div>
+			<nav class="sidebar__nav">
+				<span class="nav__label">Gestão</span>
+				<a href="/admin" class="nav__link {{if eq .ActiveNav "dashboard"}}is-active{{end}}" data-nav="dashboard">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg>
+					Dashboard
+				</a>
+				<a href="/admin/produtos" class="nav__link {{if eq .ActiveNav "products"}}is-active{{end}}" data-nav="products">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+					Produtos
+				</a>
+				<a href="/admin/categorias" class="nav__link {{if eq .ActiveNav "categories"}}is-active{{end}}" data-nav="categories">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>
+					Categorias
+				</a>
+				<a href="/admin/pedidos" class="nav__link {{if eq .ActiveNav "orders"}}is-active{{end}}" data-nav="orders">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3h6l1 3h4l1 14H3L4 6h4z"/><path d="M9 10v1a3 3 0 0 0 6 0v-1"/></svg>
+					Pedidos
+				</a>
+				<a href="/admin/clientes" class="nav__link {{if eq .ActiveNav "clients"}}is-active{{end}}" data-nav="clients">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c3.2.3 5.5 2.1 5.5 5.4"/></svg>
+					Clientes
+				</a>
+				<a href="/admin/estoque" class="nav__link {{if eq .ActiveNav "stock"}}is-active{{end}}" data-nav="stock">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 12l9 5 9-5"/></svg>
+					Estoque
+				</a>
+				<a href="/admin/newsletter" class="nav__link {{if eq .ActiveNav "newsletter"}}is-active{{end}}" data-nav="newsletter">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 7 9 6 9-6"/></svg>
+					Newsletter
+				</a>
+			</nav>
+			<div class="sidebar__foot">
+				<a href="/" class="nav__link nav__link--muted" target="_blank" rel="noopener">Ver loja</a>
+			</div>
+		</aside>
+
+		<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+		<main class="content">
+			{{if .FlashError}}<div class="flash flash--error" role="alert">{{.FlashError}}</div>{{end}}
+			{{if .FlashSuccess}}<div class="flash flash--success" role="status">{{.FlashSuccess}}</div>{{end}}
+
+			<div class="page">
+				{{ embed }}
+			</div>
+		</main>
+	</div>
+
+	<script src="/static/js/admin.js"></script>
+</body>
+</html>

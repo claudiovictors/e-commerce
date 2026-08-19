@@ -1,0 +1,15 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-head__title">Newsletter</h1>
+		<p class="page-head__subtitle">Subscrições de e-mail.</p>
+	</div>
+</div>
+
+<section class="card card--stat card--stat-lg">
+	<span class="card__label">Subscritores</span>
+	<span class="card__value">{{intCommaI .Count}}</span>
+	<span class="card__foot">E-mails registados na loja</span>
+</section>
+
+<p class="empty">A lista de subscritores é exportada através do banco de dados
+	(<code>SELECT email FROM newsletters</code>).</p>

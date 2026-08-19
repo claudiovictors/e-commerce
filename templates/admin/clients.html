@@ -1,0 +1,32 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-head__title">Clientes</h1>
+		<p class="page-head__subtitle">{{len .Clients}} clientes.</p>
+	</div>
+</div>
+
+{{if .Clients}}
+<div data-table>
+<div class="table-scroll">
+<table class="table">
+	<thead>
+		<tr><th>Cliente</th><th>E-mail</th><th>Cidade</th><th>Pedidos</th><th>Total gasto</th><th>Último pedido</th></tr>
+	</thead>
+	<tbody>
+		{{range .Clients}}
+		<tr>
+			<td>{{.Name}}</td>
+			<td><a class="table__link" href="mailto:{{.Email}}">{{.Email}}</a></td>
+			<td>{{if .City}}{{.City}}{{else}}—{{end}}</td>
+			<td>{{.Orders}}</td>
+			<td>{{money .Total}}</td>
+			<td>{{date .LastDate}}</td>
+		</tr>
+		{{end}}
+	</tbody>
+</table>
+</div>
+</div>
+{{else}}
+<p class="empty">Ainda não há clientes.</p>
+{{end}}

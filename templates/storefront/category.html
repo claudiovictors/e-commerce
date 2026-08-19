@@ -1,0 +1,47 @@
+<section style="padding: 2rem 0 5rem 0;">
+	<div class="vestra-container">
+		<nav class="breadcrumb" aria-label="Caminho" style="margin-bottom: 1.5rem;">
+			<a href="/">Início</a>
+			<span>/</span>
+			<a href="/categorias">Categorias</a>
+			<span>/</span>
+			<span>{{.Category.Name}}</span>
+		</nav>
+
+		<div style="margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem;">
+			<span class="section-eyebrow">Categoria</span>
+			<h1 class="section-title" style="font-size: 2.5rem; margin-top: 0.25rem;">{{.Category.Name}}</h1>
+			{{if .Category.Description}}<p style="font-size: 13.5px; color: var(--text-muted); max-width: 600px; margin-top: 0.5rem;">{{.Category.Description}}</p>{{end}}
+		</div>
+
+		<div class="shop__toolbar shop__toolbar--alone">
+			<p class="shop__count">{{len .Products}} produto{{if ne (len .Products) 1}}s{{end}}</p>
+			<div class="shop__sort">
+				<label class="sr-only" for="cat-sort">Ordenar por</label>
+				<select id="cat-sort" onchange="if(this.value)location='/categorias/{{.Category.Slug}}?sort='+this.value">
+					<option value="newest" {{if eq .Filter.Sort "newest"}}selected{{end}}>Mais recentes</option>
+					<option value="price_asc" {{if eq .Filter.Sort "price_asc"}}selected{{end}}>Menor preço</option>
+					<option value="price_desc" {{if eq .Filter.Sort "price_desc"}}selected{{end}}>Maior preço</option>
+					<option value="bestsellers" {{if eq .Filter.Sort "bestsellers"}}selected{{end}}>Mais vendidos</option>
+				</select>
+			</div>
+		</div>
+
+		{{if .Products}}
+		<div class="product-grid">
+			{{range .Products}}
+			{{template "product_card" .}}
+			{{end}}
+		</div>
+		{{else}}
+		<div class="empty">
+			<p class="empty__title">Sem produtos nesta categoria</p>
+			<p class="empty__text">Explore as outras categorias ou veja a loja completa.</p>
+			<div class="empty__actions">
+				<a href="/categorias" class="btn btn-dark">Ver categorias</a>
+				<a href="/loja" class="btn btn-outline">Loja completa</a>
+			</div>
+		</div>
+		{{end}}
+	</div>
+</section>

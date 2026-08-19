@@ -1,0 +1,124 @@
+<section class="vestra-container" style="padding: 2rem 0 4rem 0;">
+	<div style="margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-light); padding-bottom: 1.25rem;">
+		<span class="section-eyebrow">Coleção completa</span>
+		<h1 class="section-title" style="font-size: 2.25rem; margin-top: 0.25rem;">Loja</h1>
+	</div>
+
+	<nav class="cat-tabs" aria-label="Categorias">
+		<a href="/loja" class="{{if eq .Cat ""}}is-active{{end}}">Todas</a>
+		{{range .Categories}}
+		<a href="/loja?cat={{.Slug}}" class="{{if eq $.Cat .Slug}}is-active{{end}}">{{.Name}}</a>
+		{{end}}
+	</nav>
+
+	<div class="shop">
+		<aside class="filters filters-mobile-sheet" id="filters" aria-label="Filtros">
+			<div class="filters__header">
+				<h2 class="filters__title">Filtros</h2>
+				<button type="button" class="filters__close" id="filters-close" aria-label="Fechar filtros">✕</button>
+			</div>
+
+			<form action="/loja" method="get" id="filter-form" class="filters__form">
+				<div class="filter-group">
+					<span class="filter-group__title">Categoria</span>
+					<label class="check">
+						<input type="radio" name="cat" value="" {{if eq .Cat ""}}checked{{end}}>
+						<span>Todas as categorias</span>
+					</label>
+					{{range .Categories}}
+					<label class="check">
+						<input type="radio" name="cat" value="{{.Slug}}" {{if eq $.Cat .Slug}}checked{{end}}>
+						<span>{{.Name}}</span>
+					</label>
+					{{end}}
+				</div>
+
+				<div class="filter-group">
+					<span class="filter-group__title">Preço</span>
+					<div class="price-range">
+						<label class="sr-only" for="f-min">Preço mínimo</label>
+						<input type="number" id="f-min" name="min" value="{{.MinVal}}" placeholder="Mín." min="0" inputmode="numeric">
+						<span class="price-range__sep">—</span>
+						<label class="sr-only" for="f-max">Preço máximo</label>
+						<input type="number" id="f-max" name="max" value="{{.MaxVal}}" placeholder="Máx." min="0" inputmode="numeric">
+					</div>
+				</div>
+
+				<div class="filter-group">
+					<span class="filter-group__title">Tamanho</span>
+					<div class="size-chips">
+						{{range .Sizes}}
+						<label class="chip chip--pill">
+							<input type="checkbox" name="size" value="{{.}}" {{if eq $.SizeSel .}}checked{{end}}>
+							<span>{{.}}</span>
+						</label>
+						{{end}}
+					</div>
+				</div>
+
+				<div class="filter-group" style="border-bottom: none;">
+					<label class="check">
+						<input type="checkbox" name="in_stock" value="1" {{if .InStockChk}}checked{{end}}>
+						<span>Somente em stock</span>
+					</label>
+				</div>
+
+				<input type="hidden" name="q" value="{{.Q}}">
+				<input type="hidden" name="sort" value="{{.Sort}}">
+
+				<div class="filters__actions">
+					<button type="submit" class="btn btn-dark btn-full">Aplicar filtros</button>
+					<a href="/loja" class="btn btn-outline btn-full">Limpar</a>
+				</div>
+			</form>
+		</aside>
+
+		<div class="filters-backdrop" id="filters-backdrop"></div>
+
+		<div class="shop__main">
+			<div class="shop__toolbar{{if not .Products}} shop__toolbar--alone{{end}}">
+				<p class="shop__count">{{if .Total}}{{.Total}} produto{{if ne .Total 1}}s{{end}}{{else}}0 produtos{{end}}{{if .Q}} para "{{.Q}}"{{end}}</p>
+				
+				<div class="shop__toolbar-actions">
+					<button type="button" class="shop__filter-btn" id="filters-toggle" aria-label="Abrir filtros">
+						<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+						<span>Filtros</span>
+					</button>
+					
+					<div class="shop__sort">
+						<label class="sr-only" for="sort-select">Ordenar por</label>
+						<select id="sort-select" name="sort" form="filter-form" onchange="document.getElementById('filter-form').submit();">
+							<option value="newest" {{if eq .Sort "newest"}}selected{{end}}>Mais recentes</option>
+							<option value="price_asc" {{if eq .Sort "price_asc"}}selected{{end}}>Menor preço</option>
+							<option value="price_desc" {{if eq .Sort "price_desc"}}selected{{end}}>Maior preço</option>
+							<option value="bestsellers" {{if eq .Sort "bestsellers"}}selected{{end}}>Mais vendidos</option>
+						</select>
+					</div>
+				</div>
+			</div>
+
+			{{if .Products}}
+			<div class="product-grid">
+				{{range .Products}}
+				{{template "product_card" .}}
+				{{end}}
+			</div>
+
+			{{if gt .TotalPages 1}}
+			<nav class="pagination" aria-label="Paginação">
+				{{range .Pagination}}
+				<a href="{{.URL}}" class="{{if .Current}}pagination__link--current{{end}}" {{if .Current}}aria-current="page"{{end}}>{{.Number}}</a>
+				{{end}}
+			</nav>
+			{{end}}
+
+			{{else}}
+			<div class="empty">
+				<p class="empty__title">Nenhum produto encontrado</p>
+				<p class="empty__text">Tente ajustar os filtros ou pesquisar por outro termo.</p>
+				<a href="/loja" class="btn btn-dark">Limpar filtros</a>
+			</div>
+			{{end}}
+		</div>
+	</div>
+</section>

@@ -1,0 +1,100 @@
+<section style="padding: 2.5rem 0 5rem 0;">
+	<div class="vestra-container">
+		<div style="margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+			<span class="section-eyebrow">Checkout</span>
+			<h1 class="section-title">Sua Sacola{{if .Lines}} ({{len .Lines}} Item{{if ne (len .Lines) 1}}s{{end}}){{end}}</h1>
+		</div>
+
+		{{if .Lines}}
+		<div class="cart-grid">
+			<div>
+				{{range $i, $line := .Lines}}
+				<div class="cart-item-row" data-line-idx="{{$i}}" style="padding: 1.5rem 0; border-bottom: 1px solid var(--border-light);">
+					<a href="/produto/{{$line.Product.Slug}}" class="cart-item-img" style="width: 100px; height: 135px; flex-shrink: 0; overflow: hidden;">
+						{{if $line.Product.MainImage}}<img src="{{$line.Product.MainImage}}" alt="{{$line.Product.Name}}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">{{else}}<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--bg-alt);color:var(--text-muted);font-family:var(--font-display);font-size:0.8rem;letter-spacing:0.08em;">VESTRA</div>{{end}}
+					</a>
+					<div class="cart-item-details">
+						<div>
+							<div style="display: flex; justify-content: space-between; align-items: flex-start;">
+								<span style="font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted);">{{$line.Product.CategoryName}}</span>
+								<form action="/carrinho/remover" method="post" data-cart-remove-form data-idx="{{$i}}" style="margin:0;">
+									<input type="hidden" name="index" value="{{$i}}">
+									<button type="submit" style="font-size: 11px; color: var(--text-muted); text-decoration: underline; background:none;border:none;cursor:pointer;">Remover</button>
+								</form>
+							</div>
+							<h3 style="font-size: 15px; font-weight: 500; margin-top: 0.25rem;"><a href="/produto/{{$line.Product.Slug}}" style="color:var(--text-primary);text-decoration:none;">{{$line.Product.Name}}</a></h3>
+							<p style="font-size: 12px; color: var(--text-muted); margin-top: 0.25rem;">
+								{{if $line.Size}}Tamanho: {{$line.Size}}{{end}}{{if and $line.Size $line.Color}} · {{end}}{{if $line.Color}}Cor: {{$line.Color}}{{end}}
+							</p>
+						</div>
+
+						<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+							<div class="qty" data-qty style="display:inline-flex;align-items:center;border:1px solid var(--border-color);">
+								<button type="button" class="qty__btn" data-cart-minus data-idx="{{$i}}" aria-label="Diminuir quantidade" style="padding:0.5rem 0.7rem;background:none;border:none;cursor:pointer;font-size:13px;">−</button>
+								<input type="number" value="{{$line.Quantity}}" min="1" max="99" data-cart-qty data-idx="{{$i}}" inputmode="numeric" aria-label="Quantidade de {{$line.Product.Name}}" style="width:40px;text-align:center;border:none;background:none;font-size:13px;outline:none;">
+								<button type="button" class="qty__btn" data-cart-plus data-idx="{{$i}}" aria-label="Aumentar quantidade" style="padding:0.5rem 0.7rem;background:none;border:none;cursor:pointer;font-size:13px;">+</button>
+							</div>
+							<span data-line-subtotal style="font-size: 15px; font-weight: 600;">{{money $line.LineSubtotal}}</span>
+						</div>
+					</div>
+				</div>
+				{{end}}
+			</div>
+
+			<div>
+				<div class="summary-card">
+					<h3 style="font-size: 14px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;">Resumo da Ordem</h3>
+
+					<div class="summary-row">
+						<span>Subtotal dos Produtos</span>
+						<span data-summary-subtotal>{{money .Subtotal}}</span>
+					</div>
+
+					<div class="summary-row">
+						<span>Frete Especial Segurado</span>
+						{{if eq .Shipping 0.0}}
+						<span style="color: var(--accent-green); font-weight: 600;">Grátis (Cortesia)</span>
+						{{else}}
+						<span data-summary-shipping>{{money .Shipping}}</span>
+						{{end}}
+					</div>
+
+					<div class="summary-total">
+						<span>Total Estimado</span>
+						<span data-summary-total>{{money .Total}}</span>
+					</div>
+
+					{{if lt .Subtotal .FreeShipMin}}
+					<p style="font-size: 11px; color: var(--text-muted); text-align: right;">Faltam <strong>{{money (subf .FreeShipMin .Subtotal)}}</strong> para entrega grátis.</p>
+					{{else}}
+					<p style="font-size: 11px; color: var(--accent-green); text-align: right;">Parabéns, a sua entrega é grátis.</p>
+					{{end}}
+
+					{{if gt $.CustomerID 0}}
+					<a href="/checkout" class="btn btn-primary btn-full" style="padding: 1.1rem; margin-top: 0.5rem;">Avançar para o Pagamento →</a>
+					{{else}}
+					<a href="/entrar?next=/checkout" class="btn btn-primary btn-full" style="padding: 1.1rem; margin-top: 0.5rem;">Entrar para Finalizar →</a>
+					<p style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 0.75rem;">É preciso <a href="/entrar?next=/checkout" style="color:var(--text-primary);text-decoration:underline;">entrar na conta</a> para finalizar a compra.</p>
+					{{end}}
+
+					<div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; font-size: 11px; color: var(--text-muted);">
+						<div>✓ Entrega expressa com código rastreador</div>
+						<div>✓ Primeira troca cortesia em até 30 dias</div>
+						<div>✓ Pagamento com proteção SSL 256 bits</div>
+					</div>
+				</div>
+
+				<div style="margin-top: 2rem;">
+					<a href="/loja" class="btn btn-outline btn-full">Continuar a comprar</a>
+				</div>
+			</div>
+		</div>
+		{{else}}
+		<div class="empty">
+			<p class="empty__title">O seu carrinho está vazio</p>
+			<p class="empty__text">Explore a coleção e encontre as peças perfeitas para si.</p>
+			<a href="/loja" class="btn btn-dark">Explorar a loja</a>
+		</div>
+		{{end}}
+	</div>
+</section>

@@ -1,0 +1,38 @@
+<section class="pay-page">
+	<div class="pay-page__card">
+		<div class="pay-page__icon" aria-hidden="true">
+			<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+		</div>
+		<p class="pay-page__kicker">Pagamento</p>
+		<h1 class="pay-page__title">Pedido #{{.Order.OrderNumber}}</h1>
+		<p class="pay-page__total">Total a pagar: <strong>{{money .Order.Total}}</strong></p>
+
+		{{if eq .Method "sandbox"}}
+		<div class="sandbox-box">
+			<p class="sandbox-box__tag">Modo de demonstração</p>
+			<p>Este é um pagamento simulado para testes. Nenhum valor real será cobrado.</p>
+			<form action="/pagamento/{{.Order.OrderNumber}}/confirmar" method="post">
+				<button type="submit" class="btn btn-dark btn-full">Simular pagamento aprovado</button>
+			</form>
+		</div>
+		{{else if eq .Method "wise"}}
+		<div class="wise-box">
+			<p>Efetue a transferência no valor de <strong>{{money .Order.Total}}</strong> com os dados:</p>
+			<div class="wise-box__row"><span>Beneficiário</span><strong>{{.Wise.AccountName}}</strong></div>
+			<div class="wise-box__row"><span>IBAN</span><strong>{{.Wise.IBAN}}</strong></div>
+			<div class="wise-box__row"><span>BIC / SWIFT</span><strong>{{.Wise.BIC}}</strong></div>
+			{{if .Wise.SortCode}}<div class="wise-box__row"><span>Sort code</span><strong>{{.Wise.SortCode}}</strong></div>{{end}}
+			<div class="wise-box__row"><span>Referência</span><strong>{{.Order.OrderNumber}}</strong></div>
+			<p class="wise-box__note">Após a transferência, o seu pedido será atualizado automaticamente assim que o pagamento for recebido.</p>
+			<a href="/checkout/sucesso?order={{.Order.OrderNumber}}" class="btn btn-dark btn-full">Já fiz a transferência</a>
+		</div>
+		{{else}}
+		<p>Método de pagamento: <strong>{{payName .Method}}</strong></p>
+		<a href="/checkout/sucesso?order={{.Order.OrderNumber}}" class="btn btn-dark btn-full">Ver detalhes do pedido</a>
+		{{end}}
+
+		<p class="pay-page__back">
+			<a href="/conta">Ver os meus pedidos</a> · <a href="/">Voltar à loja</a>
+		</p>
+	</div>
+</section>

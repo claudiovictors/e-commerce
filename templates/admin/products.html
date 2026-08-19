@@ -1,0 +1,52 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-head__title">Produtos</h1>
+		<p class="page-head__subtitle">{{len .Products}} produtos no catálogo.</p>
+	</div>
+	<a class="btn btn--primary" href="/admin/produtos/novo">Novo produto</a>
+</div>
+
+{{if .Products}}
+<div data-table>
+<div class="table-scroll">
+<table class="table table--products">
+	<thead>
+		<tr><th></th><th>Produto</th><th>Categoria</th><th>Estoque</th><th>Preço</th><th>Status</th><th></th></tr>
+	</thead>
+	<tbody>
+		{{range .Products}}
+		<tr>
+			<td class="table__thumb">
+				{{if .MainImage}}<img src="{{.MainImage}}" alt="" loading="lazy">{{else}}<span class="table__thumb-empty"></span>{{end}}
+			</td>
+			<td>
+				<a class="table__link" href="/admin/produtos/{{.ID}}/editar">{{.Name}}</a>
+				<span class="table__muted">/{{.Slug}}</span>
+			</td>
+			<td>{{.CategoryName}}</td>
+			<td>
+				{{if eq .Stock 0}}<span class="tag tag--danger">{{.Stock}}</span>
+				{{else if lt .Stock 10}}<span class="tag tag--warn">{{.Stock}}</span>
+				{{else}}<span class="tag">{{.Stock}}</span>{{end}}
+			</td>
+			<td>{{money .Price}}</td>
+			<td>
+				{{if .Status}}<span class="badge badge--active">Ativo</span>
+				{{else}}<span class="badge badge--inactive">Inativo</span>{{end}}
+				{{if .Featured}}<span class="badge badge--featured">Destaque</span>{{end}}
+			</td>
+			<td class="table__actions">
+				<a class="btn btn--ghost btn--sm" href="/admin/produtos/{{.ID}}/editar">Editar</a>
+				<form method="post" action="/admin/produtos/{{.ID}}/excluir" data-confirm="Excluir «{{.Name}}»? Esta ação não pode ser desfeita.">
+					<button class="btn btn--danger btn--sm" type="submit">Excluir</button>
+				</form>
+			</td>
+		</tr>
+		{{end}}
+	</tbody>
+</table>
+</div>
+</div>
+{{else}}
+<p class="empty">Nenhum produto. <a class="table__link" href="/admin/produtos/novo">Criar o primeiro</a>.</p>
+{{end}}

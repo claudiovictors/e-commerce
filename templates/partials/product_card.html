@@ -1,0 +1,29 @@
+{{define "product_card"}}
+<article class="product-card">
+	<a href="/produto/{{.Slug}}" class="card-image-wrap">
+		{{if .MainImage}}
+		<img class="card-img-primary" src="{{.MainImage}}" alt="{{.Name}}" loading="lazy">
+		{{else}}
+		<div class="card-img-primary" style="display:flex;align-items:center;justify-content:center;background:var(--bg-secondary);color:var(--text-muted);font-family:var(--font-display);font-size:1.1rem;letter-spacing:0.08em;" aria-hidden="true">VESTRA</div>
+		{{end}}
+		{{if and .ComparePrice (gt .ComparePrice .Price)}}
+		<span class="card-badge">-{{discount .Price .ComparePrice}}%</span>
+		{{end}}
+		{{if eq .Stock 0}}
+		<span class="card-badge" style="background:var(--text-primary);color:var(--bg-primary);">Esgotado</span>
+		{{else}}
+		<span class="card-quick-add" aria-hidden="true">+ Adicionar</span>
+		{{end}}
+	</a>
+	<div class="card-info">
+		<span class="card-category">{{.CategoryName}}</span>
+		<h3 class="card-title"><a href="/produto/{{.Slug}}">{{.Name}}</a></h3>
+		<div class="card-footer">
+			<span class="card-price">{{money .Price}}</span>
+			{{if and .ComparePrice (gt .ComparePrice .Price)}}
+			<span class="card-price-compare">{{money .ComparePrice}}</span>
+			{{end}}
+		</div>
+	</div>
+</article>
+{{end}}

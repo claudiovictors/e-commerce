@@ -1,0 +1,154 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-head__title">Dashboard</h1>
+		<p class="page-head__subtitle">Visão geral da loja.</p>
+	</div>
+</div>
+
+<div class="stats">
+	<div class="card card--stat">
+		<div class="stat-icon stat-icon--revenue">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+		</div>
+		<span class="card__label">Receita total</span>
+		<span class="card__value">{{money .Revenue}}</span>
+		<span class="card__foot">Sem pedidos cancelados</span>
+	</div>
+	<div class="card card--stat">
+		<div class="stat-icon stat-icon--today">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+		</div>
+		<span class="card__label">Receita hoje</span>
+		<span class="card__value">{{money .RevenueToday}}</span>
+		<span class="card__foot">Vendas de hoje</span>
+	</div>
+	<div class="card card--stat">
+		<div class="stat-icon stat-icon--orders">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l1 3h4l1 14H3L4 6h4z"/><path d="M9 10v1a3 3 0 0 0 6 0v-1"/></svg>
+		</div>
+		<span class="card__label">Pedidos</span>
+		<span class="card__value">{{intCommaI .OrderCount}}</span>
+		<span class="card__foot">Total registado</span>
+	</div>
+	<div class="card card--stat">
+		<div class="stat-icon stat-icon--pending">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+		</div>
+		<span class="card__label">Pagamentos pendentes</span>
+		<span class="card__value">{{intCommaI .PaymentPending}}</span>
+		<span class="card__foot"><a class="table__link" href="/admin/pedidos">Confirmar pagamentos</a></span>
+	</div>
+</div>
+
+<div class="chips">
+	<span class="chip"><span class="chip__label">Produtos</span>{{intCommaI .ProductCount}}</span>
+	<span class="chip"><span class="chip__label">Clientes</span>{{intCommaI .ClientCount}}</span>
+</div>
+
+<div class="grid-2">
+	<section class="card">
+		<div class="card__head">
+			<h2 class="card__title">Vendas — últimos 7 dias</h2>
+		</div>
+		<div class="card__body">
+			<div class="chart-container">
+				<canvas id="chart-sales"
+					data-labels='{{.DayLabelsJSON}}'
+					data-values='{{.DayValuesJSON}}'
+					data-counts='{{.DayCountsJSON}}'></canvas>
+			</div>
+		</div>
+	</section>
+
+	<section class="card">
+		<div class="card__head">
+			<h2 class="card__title">Pedidos por estado</h2>
+		</div>
+		<div class="card__body">
+			{{if .OrderCount}}
+			<div class="chart-container chart-container--doughnut">
+				<canvas id="chart-status"
+					data-labels='{{.SLabelsJSON}}'
+					data-values='{{.SValuesJSON}}'
+					data-colors='{{.SColorsJSON}}'></canvas>
+			</div>
+			{{else}}
+			<div class="empty">
+				<p class="empty__title">Sem pedidos</p>
+				<p class="empty__text">A distribuição de pedidos por estado aparecerá aqui.</p>
+			</div>
+			{{end}}
+		</div>
+	</section>
+</div>
+
+<section class="card">
+	<div class="card__head">
+		<h2 class="card__title">Pedidos recentes</h2>
+		<a class="btn btn--ghost btn--sm" href="/admin/pedidos">Ver todos</a>
+	</div>
+	{{if .RecentOrders}}
+	<div class="table-scroll">
+	<table class="table">
+		<thead>
+			<tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Total</th><th>Pagamento</th><th>Status</th></tr>
+		</thead>
+		<tbody>
+			{{range .RecentOrders}}
+			<tr>
+				<td><a class="table__link" href="/admin/pedidos/{{.ID}}">{{.OrderNumber}}</a></td>
+				<td>{{dateTime .CreatedAt}}</td>
+				<td>{{.CustomerName}}</td>
+				<td>{{money .Total}}</td>
+				<td>
+					{{payName .PaymentMethod}}
+					{{if eq .PaymentStatus "Pago"}}
+					<span class="badge badge--paid">Pago</span>
+					{{else}}
+					<span class="badge badge--pending">{{.PaymentStatus}}</span>
+					{{end}}
+				</td>
+				<td><span class="badge badge--{{lower .Status}}">{{.Status}}</span></td>
+			</tr>
+			{{end}}
+		</tbody>
+	</table>
+	</div>
+	{{else}}
+	<div class="empty">
+		<p class="empty__title">Nenhum pedido registado</p>
+		<p class="empty__text">Os pedidos recentes aparecerão aqui quando forem realizados.</p>
+	</div>
+	{{end}}
+</section>
+
+<section class="card">
+	<div class="card__head">
+		<h2 class="card__title">Estoque baixo</h2>
+		<a class="btn btn--ghost btn--sm" href="/admin/estoque">Gerir estoque</a>
+	</div>
+	{{if .LowStock}}
+	<div class="table-scroll">
+	<table class="table">
+		<thead>
+			<tr><th>Produto</th><th>Categoria</th><th>Estoque</th><th>Preço</th></tr>
+		</thead>
+		<tbody>
+			{{range .LowStock}}
+			<tr>
+				<td>{{.Name}}</td>
+				<td>{{.CategoryName}}</td>
+				<td><span class="tag tag--danger">{{.Stock}}</span></td>
+				<td>{{money .Price}}</td>
+			</tr>
+			{{end}}
+		</tbody>
+	</table>
+	</div>
+	{{else}}
+	<div class="empty">
+		<p class="empty__title">Estoque em dia</p>
+		<p class="empty__text">Nenhum produto abaixo do limite de {{intCommaI .LowStockLimit}} unidades.</p>
+	</div>
+	{{end}}
+</section>

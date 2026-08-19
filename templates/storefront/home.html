@@ -1,0 +1,98 @@
+<section class="hero-section">
+	<div class="hero-bg">
+		<img src="{{.HeroImage}}" alt="Estilo casual moderno da VESTRA" fetchpriority="high">
+	</div>
+	<div class="hero-overlay"></div>
+
+	<div class="vestra-container">
+		<div class="hero-content">
+			<span class="hero-eyebrow">Coleção essencial masculina</span>
+			<h1 class="hero-title">Estilo que<br>fala por você.</h1>
+			<p class="hero-description">T-shirts, tênis e bonés com corte limpo e materiais que duram. Peças essenciais para o seu dia a dia.</p>
+			<div class="hero-actions">
+				<a href="/loja" class="btn btn-light">Explorar coleção</a>
+				<a href="/categorias" class="btn btn-outline-light">Ver categorias</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="home-categories-section">
+	<div class="vestra-container">
+		<div class="section-header">
+			<div>
+				<span class="section-eyebrow">Navegue por categoria</span>
+				<h2 class="section-title">Categorias</h2>
+			</div>
+			<a href="/categorias" class="section-link">Ver todas →</a>
+		</div>
+
+		<div class="category-strip">
+			{{range .Categories}}
+			<a href="/categorias/{{.Slug}}" class="category-card">
+				<div class="category-card-img-wrap">
+					{{if .Image}}
+					<img src="{{.Image}}" alt="{{.Name}}" loading="lazy">
+					{{else}}
+					<div class="category-card-placeholder">{{.Name}}</div>
+					{{end}}
+				</div>
+				<div class="category-card-overlay"></div>
+				<div class="category-card-content">
+					<span class="category-card-count">{{.ProductCount}} produto{{if ne .ProductCount 1}}s{{end}}</span>
+					<h3 class="category-card-name">{{.Name}}</h3>
+				</div>
+			</a>
+			{{end}}
+		</div>
+	</div>
+</section>
+
+<section style="padding: 3rem 0;">
+	<div class="vestra-container">
+		<div class="section-header">
+			<div>
+				<span class="section-eyebrow">Seleção da casa</span>
+				<h2 class="section-title">Produtos em destaque</h2>
+			</div>
+			<a href="/loja" class="section-link">Explorar toda a linha →</a>
+		</div>
+
+		<div class="product-grid">
+			{{range .Featured}}
+			{{template "product_card" .}}
+			{{end}}
+		</div>
+	</div>
+</section>
+
+<section class="vestra-container">
+	<div class="editorial-banner">
+		<div class="editorial-img-side">
+			<img src="{{.BannerImage}}" alt="Coleção de roupas VESTRA" loading="lazy">
+		</div>
+		<div class="editorial-text-side">
+			<span class="section-eyebrow">Nova temporada</span>
+			<h2 class="section-title" style="margin-bottom: 1rem;">A coleção que o seu guarda-roupa<br>precisa.</h2>
+			<p style="font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 2rem;">Essenciais atemporais, pensados para durar — da costura ao caimento. Descubra as peças que vão definir a sua rotina.</p>
+			<div>
+				<a href="/loja" class="btn btn-primary">Descobrir a coleção</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section style="padding: 5rem 0;">
+	<div class="vestra-container">
+		<div style="max-width: 560px; margin: 0 auto; text-align: center;">
+			<span class="section-eyebrow">Newsletter</span>
+			<h2 class="section-title" style="margin-bottom: 0.75rem;">Fique por dentro</h2>
+			<p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 2rem;">Receba novidades, lançamentos e ofertas exclusivas da VESTRA. Sem spam.</p>
+			<form action="/newsletter" method="post" class="newsletter-form" style="justify-content: center;">
+				<label class="sr-only" for="newsletter-email">E-mail</label>
+				<input type="email" name="email" id="newsletter-email" class="newsletter-input" placeholder="O seu melhor e-mail" required style="max-width: 320px;">
+				<button type="submit" class="btn btn-dark">Inscrever</button>
+			</form>
+		</div>
+	</div>
+</section>

@@ -1,0 +1,100 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-head__title">Pedido {{.Order.OrderNumber}}</h1>
+		<p class="page-head__subtitle">Feito em {{dateTime .Order.CreatedAt}}.</p>
+	</div>
+	<a class="btn btn--ghost" href="/admin/pedidos">Voltar</a>
+</div>
+
+<div class="grid-2">
+	<section class="card">
+		<h2 class="card__title">Cliente</h2>
+		<dl class="kv">
+			<dt>Nome</dt><dd>{{.Order.CustomerName}}</dd>
+			<dt>E-mail</dt><dd><a class="table__link" href="mailto:{{.Order.CustomerEmail}}">{{.Order.CustomerEmail}}</a></dd>
+			<dt>Telefone</dt><dd>{{if .Order.CustomerPhone}}{{.Order.CustomerPhone}}{{else}}—{{end}}</dd>
+		</dl>
+	</section>
+
+	<section class="card">
+		<h2 class="card__title">Entrega</h2>
+		<dl class="kv">
+			<dt>Endereço</dt><dd>{{if .Order.Address}}{{.Order.Address}}{{else}}—{{end}}</dd>
+			<dt>Cidade</dt><dd>{{if .Order.City}}{{.Order.City}}{{else}}—{{end}}</dd>
+			<dt>Província</dt><dd>{{if .Order.Province}}{{.Order.Province}}{{else}}—{{end}}</dd>
+			<dt>País</dt><dd>{{if .Order.Country}}{{.Order.Country}}{{else}}—{{end}}</dd>
+		</dl>
+	</section>
+</div>
+
+<div class="grid-2">
+	<section class="card">
+		<h2 class="card__title">Pagamento</h2>
+		<dl class="kv">
+			<dt>Método</dt><dd>{{payName .Order.PaymentMethod}}</dd>
+			<dt>Estado</dt>
+			<dd>
+				{{if eq .Order.PaymentStatus "Pago"}}
+				<span class="badge badge--paid">Pago</span>
+				{{else}}
+				<span class="badge badge--pending">{{.Order.PaymentStatus}}</span>
+				{{end}}
+			</dd>
+			{{if .Order.PaymentRef}}<dt>Referência</dt><dd>{{.Order.PaymentRef}}</dd>{{end}}
+			{{if .Order.PaidAt}}<dt>Pago em</dt><dd>{{dateTime .Order.PaidAt}}</dd>{{end}}
+		</dl>
+	</section>
+
+	<section class="card">
+		<h2 class="card__title">Registar pagamento</h2>
+		{{if eq .Order.PaymentStatus "Pago"}}
+		<p class="form__hint">Este pedido já está pago.</p>
+		{{else}}
+		<p class="form__hint">Confirme o pagamento manualmente (transferência Wise, Multicaixa ou pagamento na entrega).</p>
+		<form method="post" action="/admin/pedidos/{{.Order.ID}}/pagar" class="inline-form">
+			<input type="text" name="reference" class="form__input form__input--sm" placeholder="Referência (opcional)" value="{{.Order.OrderNumber}}">
+			<button class="btn btn--primary btn--sm" type="submit">Marcar como pago</button>
+		</form>
+		{{end}}
+	</section>
+</div>
+
+<section class="card">
+	<div class="card__head">
+		<h2 class="card__title">Itens</h2>
+		<form method="post" action="/admin/pedidos/{{.Order.ID}}/status" class="inline-form">
+			<select class="form__input form__input--sm" name="status" aria-label="Status do pedido">
+				{{range .Statuses}}
+				<option value="{{.}}" {{if eq $.Order.Status .}}selected{{end}}>{{.}}</option>
+				{{end}}
+			</select>
+			<button class="btn btn--primary btn--sm" type="submit">Atualizar</button>
+		</form>
+	</div>
+
+	<div class="table-scroll">
+	<table class="table">
+		<thead>
+			<tr><th>Produto</th><th>Tamanho</th><th>Cor</th><th>Qtd</th><th>Preço</th><th>Subtotal</th></tr>
+		</thead>
+		<tbody>
+			{{range .Order.Items}}
+			<tr>
+				<td>{{.ProductName}}</td>
+				<td>{{if .Size}}{{.Size}}{{else}}—{{end}}</td>
+				<td>{{if .Color}}{{.Color}}{{else}}—{{end}}</td>
+				<td>{{.Quantity}}</td>
+				<td>{{money .Price}}</td>
+				<td>{{money (mulf .Price (float .Quantity))}}</td>
+			</tr>
+			{{end}}
+		</tbody>
+	</table>
+	</div>
+
+	<div class="summary">
+		<div class="summary__row"><span>Subtotal</span><span>{{money .Order.Subtotal}}</span></div>
+		<div class="summary__row"><span>Entrega</span><span>{{if eq .Order.Shipping 0.0}}Grátis{{else}}{{money .Order.Shipping}}{{end}}</span></div>
+		<div class="summary__row summary__row--total"><span>Total</span><span>{{money .Order.Total}}</span></div>
+	</div>
+</section>

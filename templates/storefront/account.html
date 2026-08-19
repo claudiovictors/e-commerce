@@ -1,0 +1,90 @@
+<section style="padding: 2.5rem 0 5rem 0;">
+	<div class="vestra-container">
+		<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+			<div>
+				<span class="section-eyebrow">Minha Conta</span>
+				<h1 class="section-title">Olá, {{.Customer.Name}}</h1>
+				<p style="font-size: 13px; color: var(--text-muted); margin-top: 0.25rem;">{{.Customer.Email}}{{if .Customer.Phone}} · {{.Customer.Phone}}{{end}}</p>
+			</div>
+			<form action="/sair" method="post">
+				<button type="submit" class="btn btn-outline" style="padding: 0.6rem 1.25rem;">Encerrar Sessão</button>
+			</form>
+		</div>
+
+		<div class="cart-grid">
+			<div style="display: flex; flex-direction: column; gap: 2rem;">
+				<div>
+					<h2 style="font-size: 14px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1.25rem;">Histórico de Compras</h2>
+
+					{{if .Orders}}
+					<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+						{{range .Orders}}
+						<div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); padding: 1.5rem;">
+							<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+								<div>
+									<strong style="font-size: 13px; letter-spacing: 0.05em;">PEDIDO #{{.OrderNumber}}</strong>
+									<span style="font-size: 11px; color: var(--text-muted); display: block;">{{dateFormat .CreatedAt}}</span>
+								</div>
+								<div style="text-align: right;">
+									<span style="font-size: 11px; font-weight: 600; padding: 0.25rem 0.5rem; background-color: var(--bg-dark); color: #fff; text-transform: uppercase; letter-spacing: 0.1em;">{{.Status}}</span>
+									<span style="display: block; font-size: 13px; font-weight: 600; margin-top: 0.25rem;">{{money .Total}}</span>
+								</div>
+							</div>
+
+							<div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 12px;">
+								{{range .Items}}
+								<div style="display: flex; justify-content: space-between;">
+									<span>{{.Quantity}}× {{.ProductName}} {{if .Size}}({{.Size}}){{end}}</span>
+									<span style="color: var(--text-muted);">{{money (mulf .Price .Quantity)}}</span>
+								</div>
+								{{end}}
+							</div>
+
+							<div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;">
+								<span>Pagamento: <strong>{{payName .PaymentMethod}}</strong></span>
+								<span>Entrega para: {{.City}}, {{.Country}}</span>
+							</div>
+						</div>
+						{{end}}
+					</div>
+					{{else}}
+					<div class="empty" style="background-color: var(--bg-primary); border: 1px solid var(--border-color); padding: 3rem;">
+						<p class="empty__title">Ainda não realizou pedidos</p>
+						<p class="empty__text">Explore a nossa loja e descubra a alfaiataria contemporânea.</p>
+						<a href="/loja" class="btn btn-dark" style="margin-top: 1rem;">Explorar Coleção</a>
+					</div>
+					{{end}}
+				</div>
+			</div>
+
+			<div>
+				<div class="summary-card">
+					<h3 style="font-size: 13px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1.25rem;">Dados Cadastrais</h3>
+
+					<div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 13px;">
+						<div>
+							<span style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); display: block;">Nome</span>
+							<strong>{{.Customer.Name}}</strong>
+						</div>
+						<div>
+							<span style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); display: block;">E-mail</span>
+							<strong>{{.Customer.Email}}</strong>
+						</div>
+						<div>
+							<span style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); display: block;">Telefone</span>
+							<strong>{{if .Customer.Phone}}{{.Customer.Phone}}{{else}}Não informado{{end}}</strong>
+						</div>
+						<div>
+							<span style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); display: block;">Membro desde</span>
+							<strong>{{dateFormat .Customer.CreatedAt}}</strong>
+						</div>
+					</div>
+
+					<div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+						<a href="/loja" class="btn btn-outline btn-full">Explorar a Loja</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>

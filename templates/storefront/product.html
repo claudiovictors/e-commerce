@@ -1,0 +1,183 @@
+<section class="vestra-container" style="padding: 1rem 0 4.5rem 0;">
+	<nav class="breadcrumb" aria-label="Caminho">
+		<a href="/">Início</a>
+		<span>/</span>
+		<a href="/loja">Loja</a>
+		{{if .Product.CategoryName}}<span>/</span>
+		<a href="/loja?cat={{.Product.CategorySlug}}">{{.Product.CategoryName}}</a>{{end}}
+		<span>/</span>
+		<span>{{.Product.Name}}</span>
+	</nav>
+
+	<div class="pdp pdp-grid">
+		<!-- Left: Gallery -->
+		<div class="pdp-gallery-wrap">
+			<div class="pdp-main-image-box" id="pdp-main-image-box">
+				{{if .Product.MainImage}}
+				<img src="{{.Product.MainImage}}" alt="{{.Product.Name}}" id="gallery-main" class="pdp-main-img">
+				{{else}}
+				<div class="pdp-main-img pdp-main-img--placeholder" aria-hidden="true">VESTRA</div>
+				{{end}}
+			</div>
+			{{if gt (len .Product.Images) 1}}
+			<div class="pdp-thumbs-grid" role="listbox" aria-label="Galeria do produto">
+				{{range $i, $img := .Product.Images}}
+				<button type="button" class="pdp-thumb{{if eq $i 0}} active{{end}}" data-src="{{$img}}" aria-label="Ver imagem">
+					<img src="{{$img}}" alt="" loading="lazy">
+				</button>
+				{{end}}
+			</div>
+			{{end}}
+		</div>
+
+		<!-- Right: Buy Box -->
+		<div class="pdp-buybox">
+			<div class="pdp-header-meta">
+				<span class="pdp-kicker">{{if .Product.CategoryName}}{{.Product.CategoryName}}{{else}}COLEÇÃO EXCLUSIVA{{end}}</span>
+			</div>
+
+			<h1 class="pdp-title">{{.Product.Name}}</h1>
+
+			<div class="pdp-price-box">
+				<div style="display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap;">
+					<span class="pdp-price">{{money .Product.Price}}</span>
+					{{if and .Product.ComparePrice (gt .Product.ComparePrice .Product.Price)}}
+					<span class="pdp-old-price">{{money .Product.ComparePrice}}</span>
+					<span class="pdp-save-badge">Poupe {{money (subf .Product.ComparePrice .Product.Price)}}</span>
+					{{end}}
+				</div>
+				<span class="pdp-installments">Parcelamento em até 6x sem juros</span>
+			</div>
+
+			{{if .Product.Description}}
+			<p class="pdp-desc">{{.Product.Description}}</p>
+			{{end}}
+
+			{{if eq .Product.Stock 0}}
+			<div class="product__stock product__stock--out">
+				<span class="stock-dot"></span>
+				<span>Produto esgotado</span>
+			</div>
+			{{else if lt .Product.Stock 6}}
+			<div class="product__stock product__stock--low">
+				<span class="stock-dot"></span>
+				<span>Últimas {{.Product.Stock}} unidades em stock</span>
+			</div>
+			{{else}}
+			<div class="product__stock product__stock--in">
+				<span class="stock-dot"></span>
+				<span>Em stock • Envio imediato</span>
+			</div>
+			{{end}}
+
+			<form action="/carrinho/adicionar" method="post" id="add-to-cart-form" class="pdp-form">
+				<input type="hidden" name="product_id" value="{{.Product.ID}}">
+				<input type="hidden" name="size" value="">
+				<input type="hidden" name="color" value="">
+
+				{{if .Sizes}}
+				<div class="pdp-option-group">
+					<div class="size-selector-header">
+						<span class="pdp-option-label" id="selected-size-display">Selecione o Tamanho:</span>
+					</div>
+					<div class="pdp-radio-group size-grid" role="radiogroup" aria-label="Tamanho">
+						{{range .Sizes}}
+						<label class="pdp-radio-pill size-btn">
+							<input type="radio" name="size_radio" value="{{.}}" {{if eq (len $.Sizes) 1}}checked{{end}}>
+							<span>{{.}}</span>
+						</label>
+						{{end}}
+					</div>
+				</div>
+				{{end}}
+
+				{{if .Colors}}
+				<div class="pdp-option-group">
+					<span class="pdp-option-label">Cor</span>
+					<div class="pdp-radio-group" role="radiogroup" aria-label="Cor">
+						{{range .Colors}}
+						<label class="pdp-radio-pill">
+							<input type="radio" name="color_radio" value="{{.}}" {{if eq (len $.Colors) 1}}checked{{end}}>
+							<span>{{.}}</span>
+						</label>
+						{{end}}
+					</div>
+				</div>
+				{{end}}
+
+				<div class="pdp-add-row">
+					<div class="qty" data-qty>
+						<button type="button" class="qty__btn" data-qty-minus aria-label="Diminuir quantidade">−</button>
+						<input type="number" name="qty" value="1" min="1" max="{{if .Product.Stock}}{{.Product.Stock}}{{else}}1{{end}}" inputmode="numeric" aria-label="Quantidade">
+						<button type="button" class="qty__btn" data-qty-plus aria-label="Aumentar quantidade">+</button>
+					</div>
+					<button type="submit" class="btn btn-dark btn-add-cart" id="add-to-cart-btn" {{if eq .Product.Stock 0}}disabled{{end}}>
+						{{if eq .Product.Stock 0}}Esgotado{{else}}Adicionar ao carrinho{{end}}
+					</button>
+				</div>
+			</form>
+
+			<div class="pdp-shipping-box">
+				<span class="pdp-shipping-title">Calcular Frete & Prazo de Entrega</span>
+				<div class="pdp-shipping-form">
+					<input type="text" class="pdp-shipping-input" placeholder="Digite seu CEP (Ex: 01414-000)" aria-label="CEP">
+					<button type="button" class="btn btn-dark pdp-shipping-btn">Calcular</button>
+				</div>
+			</div>
+
+			<ul class="product__perks">
+				<li>
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>
+					<span>Entrega em todo o país</span>
+				</li>
+				<li>
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12H4"/><path d="M20 12a8 8 0 1 0-16 0 8 8 0 0 0 16 0z"/><path d="m7 16-3 3m13-3 3 3"/></svg>
+					<span>Frete grátis acima de 20.000 Kz</span>
+				</li>
+				<li>
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+					<span>Devoluções em até 30 dias</span>
+				</li>
+			</ul>
+
+			<div class="pdp-accordions">
+				<div class="accordion">
+					<button type="button" class="accordion-trigger">
+						<span>Composição & Detalhes</span>
+						<span class="accordion-icon">+</span>
+					</button>
+					<div class="accordion-content">
+						{{if .Product.Description}}{{.Product.Description}}{{else}}Confeccionado com tecidos nobres rigorosamente selecionados pelo Atelier VESTRA. Acabamentos artesanais de alta precisão.{{end}}
+					</div>
+				</div>
+
+				<div class="accordion">
+					<button type="button" class="accordion-trigger">
+						<span>Envio, Trocas & Garantia</span>
+						<span class="accordion-icon">+</span>
+					</button>
+					<div class="accordion-content">
+						Frete expresso com seguro total e rastreamento em tempo real. Primeira troca gratuita em até 30 dias após o recebimento.
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+{{if .Related}}
+<section class="vestra-container" style="padding: 4rem 0 2rem 0; border-top: 1px solid var(--border-light);">
+	<div class="section-header" style="margin-bottom: 2rem;">
+		<div>
+			<span class="section-eyebrow">Complete o look</span>
+			<h2 class="section-title" style="font-size: 1.75rem;">Produtos Relacionados</h2>
+		</div>
+		<a href="/loja" class="btn btn-outline btn-sm">Ver todos</a>
+	</div>
+	<div class="product-grid">
+		{{range .Related}}
+		{{template "product_card" .}}
+		{{end}}
+	</div>
+</section>
+{{end}}

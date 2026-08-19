@@ -1,0 +1,83 @@
+<section class="success">
+	<div class="success__card">
+		<div class="success__icon" aria-hidden="true">
+			<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12.5l5 5L20 7"/></svg>
+		</div>
+		<p class="success__kicker">Pedido confirmado</p>
+		<h1 class="success__title">Obrigado, {{.Order.CustomerName}}!</h1>
+		<p class="success__text">O seu pedido foi registado com sucesso. Enviámos a confirmação para <strong>{{.Order.CustomerEmail}}</strong>.</p>
+
+		<div class="success__ref">
+			<span>Referência do pedido</span>
+			<strong>{{.Order.OrderNumber}}</strong>
+		</div>
+
+		<div class="success__payment">
+			<div class="success__payment-head">
+				<span>Pagamento: {{payName .Order.PaymentMethod}}</span>
+				{{if eq .Payment.Status "Pago"}}
+				<em class="badge badge--paid">Pago</em>
+				{{else}}
+				<em class="badge badge--pending">{{.Payment.Status}}</em>
+				{{end}}
+			</div>
+
+			{{if eq .Order.PaymentMethod "wise"}}
+			<div class="wise-box">
+				<p>Use os dados abaixo para transferir o valor via Wise e indique a referência do pedido. Assim que a transferência for confirmada, o seu pedido será atualizado.</p>
+				<div class="wise-box__row"><span>Beneficiário</span><strong>{{.Payment.Wise.AccountName}}</strong></div>
+				<div class="wise-box__row"><span>IBAN</span><strong>{{.Payment.Wise.IBAN}}</strong></div>
+				<div class="wise-box__row"><span>BIC / SWIFT</span><strong>{{.Payment.Wise.BIC}}</strong></div>
+				{{if .Payment.Wise.SortCode}}<div class="wise-box__row"><span>Sort code</span><strong>{{.Payment.Wise.SortCode}}</strong></div>{{end}}
+				<div class="wise-box__row"><span>Referência</span><strong>{{.Order.OrderNumber}}</strong></div>
+				<p class="wise-box__note">O pedido permanece pendente até confirmarmos a transferência.</p>
+			</div>
+			{{else if eq .Order.PaymentMethod "mcx"}}
+			{{if eq .Payment.Status "Pago"}}
+			<p>O pagamento foi confirmado com sucesso. Obrigado!</p>
+			{{else}}
+			<p>O pagamento está a ser processado pela Multicaixa Express. Assim que for confirmado, atualizaremos o seu pedido.</p>
+			{{end}}
+			{{else}}
+			<p>Pagamento na entrega. Poderá pagar em dinheiro ou Multicaixa quando receber o pedido.</p>
+			{{end}}
+		</div>
+
+		<div class="summary summary--static">
+			<h2 class="summary__title">Resumo do pedido</h2>
+			<div class="summary__lines">
+				{{range .Order.Items}}
+				<div class="summary__line">
+					<span class="summary__line-qty">{{.Quantity}}×</span>
+					<span class="summary__line-name">{{.ProductName}}{{if .Size}} <small>({{.Size}}{{if .Color}}, {{.Color}}{{end}})</small>{{end}}{{if and (not .Size) .Color}} <small>({{.Color}})</small>{{end}}</span>
+					<span class="summary__line-price">{{money (mulf .Price .Quantity)}}</span>
+				</div>
+				{{end}}
+			</div>
+			<div class="summary__row">
+				<span>Subtotal</span>
+				<span>{{money .Order.Subtotal}}</span>
+			</div>
+			<div class="summary__row">
+				<span>Entrega</span>
+				<span>{{if eq .Order.Shipping 0.0}}Grátis{{else}}{{money .Order.Shipping}}{{end}}</span>
+			</div>
+			<div class="summary__row summary__row--total">
+				<span>Total</span>
+				<span>{{money .Order.Total}}</span>
+			</div>
+		</div>
+
+		<div class="summary__delivery">
+			<span class="summary__delivery-title">Morada de entrega</span>
+			<p>{{.Order.Address}}</p>
+			<p>{{.Order.City}}{{if .Order.Province}}, {{.Order.Province}}{{end}} — {{.Order.Country}}</p>
+		</div>
+
+		<div class="success__actions">
+			<a href="/conta" class="btn btn-dark">Acompanhar pedido</a>
+			<a href="/loja" class="btn btn-outline">Continuar a comprar</a>
+			<a href="/" class="btn btn-outline">Voltar ao início</a>
+		</div>
+	</div>
+</section>

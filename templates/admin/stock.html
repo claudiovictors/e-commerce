@@ -1,0 +1,43 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-head__title">Estoque</h1>
+		<p class="page-head__subtitle">Produtos com estoque igual ou inferior a {{intCommaI .Threshold}} unidades.</p>
+	</div>
+</div>
+
+{{if .Products}}
+<div data-table>
+<div class="table-scroll">
+<table class="table">
+	<thead>
+		<tr><th>Produto</th><th>Categoria</th><th>Estoque</th><th>Vendidos</th><th>Preço</th><th>Novo estoque</th></tr>
+	</thead>
+	<tbody>
+		{{range .Products}}
+		<tr>
+			<td>
+				{{if .MainImage}}<img class="table__thumb-img" src="{{.MainImage}}" alt="" loading="lazy">{{end}}
+				<a class="table__link" href="/admin/produtos/{{.ID}}/editar">{{.Name}}</a>
+			</td>
+			<td>{{.CategoryName}}</td>
+			<td>
+				{{if eq .Stock 0}}<span class="tag tag--danger">{{.Stock}}</span>
+				{{else}}<span class="tag tag--warn">{{.Stock}}</span>{{end}}
+			</td>
+			<td>{{intCommaI .Sold}}</td>
+			<td>{{money .Price}}</td>
+			<td>
+				<form method="post" action="/admin/estoque/{{.ID}}" class="inline-form">
+					<input class="form__input form__input--sm" type="number" name="stock" value="{{.Stock}}" min="0">
+					<button class="btn btn--primary btn--sm" type="submit">Guardar</button>
+				</form>
+			</td>
+		</tr>
+		{{end}}
+	</tbody>
+</table>
+</div>
+</div>
+{{else}}
+<p class="empty">Nenhum produto com estoque baixo. Bom trabalho!</p>
+{{end}}

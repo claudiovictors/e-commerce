@@ -1,0 +1,42 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-head__title">Categorias</h1>
+		<p class="page-head__subtitle">{{len .Categories}} categorias.</p>
+	</div>
+	<a class="btn btn--primary" href="/admin/categorias/novo">Nova categoria</a>
+</div>
+
+{{if .Categories}}
+<div data-table>
+<div class="table-scroll">
+<table class="table">
+	<thead>
+		<tr><th>Categoria</th><th>Slug</th><th>Status</th><th></th></tr>
+	</thead>
+	<tbody>
+		{{range .Categories}}
+		<tr>
+			<td>
+				{{if .Image}}<img class="table__thumb-img" src="{{.Image}}" alt="" loading="lazy">{{end}}
+				{{.Name}}
+			</td>
+			<td>/{{.Slug}}</td>
+			<td>
+				{{if .Status}}<span class="badge badge--active">Ativa</span>
+				{{else}}<span class="badge badge--inactive">Inativa</span>{{end}}
+			</td>
+			<td class="table__actions">
+				<a class="btn btn--ghost btn--sm" href="/admin/categorias/{{.ID}}/editar">Editar</a>
+				<form method="post" action="/admin/categorias/{{.ID}}/excluir" data-confirm="Excluir a categoria «{{.Name}}»?">
+					<button class="btn btn--danger btn--sm" type="submit">Excluir</button>
+				</form>
+			</td>
+		</tr>
+		{{end}}
+	</tbody>
+</table>
+</div>
+</div>
+{{else}}
+<p class="empty">Nenhuma categoria.</p>
+{{end}}

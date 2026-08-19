@@ -1,0 +1,46 @@
+<div class="page-head">
+	<div>
+		<h1 class="page-head__title">Pedidos</h1>
+		<p class="page-head__subtitle">{{len .Orders}} pedidos{{if .Status}} em «{{.Status}}»{{end}}.</p>
+	</div>
+</div>
+
+<div class="filters">
+	<a class="filters__item {{if not .Status}}is-active{{end}}" href="/admin/pedidos">Todos</a>
+	{{range .Statuses}}
+	<a class="filters__item {{if eq $.Status .}}is-active{{end}}" href="/admin/pedidos?status={{.}}">{{.}}</a>
+	{{end}}
+</div>
+
+{{if .Orders}}
+<div data-table>
+<div class="table-scroll">
+<table class="table">
+	<thead>
+		<tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Total</th><th>Pagamento</th><th>Status</th></tr>
+	</thead>
+	<tbody>
+		{{range .Orders}}
+		<tr>
+			<td><a class="table__link" href="/admin/pedidos/{{.ID}}">{{.OrderNumber}}</a></td>
+			<td>{{dateTime .CreatedAt}}</td>
+			<td>{{.CustomerName}}</td>
+			<td>{{money .Total}}</td>
+			<td>
+				{{payName .PaymentMethod}}
+				{{if eq .PaymentStatus "Pago"}}
+				<span class="badge badge--paid">Pago</span>
+				{{else}}
+				<span class="badge badge--pending">{{.PaymentStatus}}</span>
+				{{end}}
+			</td>
+			<td><span class="badge badge--{{lower .Status}}">{{.Status}}</span></td>
+		</tr>
+		{{end}}
+	</tbody>
+</table>
+</div>
+</div>
+{{else}}
+<p class="empty">Nenhum pedido{{if .Status}} com o status «{{.Status}}»{{end}}.</p>
+{{end}}

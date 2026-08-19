@@ -1,0 +1,22 @@
+<section style="padding: 2.5rem 0 5rem 0;">
+	<div class="vestra-container">
+		<div style="margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem;">
+			<span class="section-eyebrow">Explore a VESTRA</span>
+			<h1 class="section-title" style="font-size: 2.5rem; margin-top: 0.25rem;">Categorias</h1>
+			<p style="font-size: 13.5px; color: var(--text-muted); max-width: 600px; margin-top: 0.5rem;">Peças essenciais divididas por categoria para facilitar a sua escolha.</p>
+		</div>
+
+		<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem;">
+			{{range .Categories}}
+			<a href="/categorias/{{.Slug}}" class="category-card" style="aspect-ratio: 16/10; min-height: 260px;">
+				{{if .Image}}<img src="{{.Image}}" alt="{{.Name}}" loading="lazy">{{end}}
+				<div class="category-card-overlay"></div>
+				<div class="category-card-content">
+					<span class="category-card-count">{{.ProductCount}} produto{{if ne .ProductCount 1}}s{{end}}</span>
+					<h2 class="category-card-name" style="font-size: 1.75rem;">{{.Name}}</h2>
+				</div>
+			</a>
+			{{end}}
+		</div>
+	</div>
+</section>

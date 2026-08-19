@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Entrar — {{.StoreName}} Admin</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171614'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="login">
+	<div class="login__card">
+		<div class="login__brand">
+			<span class="brand-mark" aria-hidden="true">V</span>
+			<span class="brand-name">VESTRA</span>
+		</div>
+		<h1 class="login__title">Administração</h1>
+		<p class="login__text">Acesso restrito à equipa {{.StoreName}}. Entre para gerir a loja.</p>
+
+		{{if .Error}}<div class="flash flash--error" role="alert">{{.Error}}</div>{{end}}
+
+		<form method="post" action="/admin/login" novalidate>
+			<div class="form__field">
+				<label class="form__label" for="email">E-mail</label>
+				<input class="form__control" type="email" id="email" name="email" value="{{.Email}}" required autofocus autocomplete="username">
+			</div>
+			<div class="form__field">
+				<label class="form__label" for="password">Senha</label>
+				<input class="form__control" type="password" id="password" name="password" required autocomplete="current-password">
+			</div>
+			<button class="btn btn--primary btn--block" type="submit">Entrar</button>
+		</form>
+
+		<a class="login__back" href="/">← Voltar à loja</a>
+	</div>
+</body>
+</html>

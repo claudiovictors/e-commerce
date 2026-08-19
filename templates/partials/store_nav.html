@@ -1,0 +1,124 @@
+{{define "partials/store_nav"}}
+<div class="top-bar">
+    FRETE CORTESIA ACIMA DE R$ 800 • PARCELAMENTO EM ATÉ 6X SEM JUROS
+</div>
+
+<header class="vestra-header" id="site-header">
+	<div class="vestra-container">
+		<div class="header-inner">
+			<div class="header-left">
+				<a href="/" class="brand-logo" aria-label="VESTRA — página inicial">
+					<span class="brand-name">VESTRA</span>
+					<span class="brand-sub">Atelier Masculin</span>
+				</a>
+				<nav class="desktop-nav" aria-label="Navegação principal">
+					<a href="/" class="nav-link" data-nav="home">Início</a>
+					<a href="/loja" class="nav-link" data-nav="shop">Coleção Completa</a>
+					<div class="nav-dropdown-wrapper">
+						<a href="/categorias" class="nav-link" data-nav="categories">Categorias ▾</a>
+						<div class="dropdown-menu" aria-label="Categorias">
+							{{range .NavCategories}}
+							<a href="/categorias/{{.Slug}}" class="dropdown-item">
+								<span>{{.Name}}</span>
+							</a>
+							{{end}}
+							<a href="/categorias" class="dropdown-item">
+								<span>Ver todas</span>
+							</a>
+						</div>
+					</div>
+					<a href="/sobre" class="nav-link" data-nav="about">Sobre</a>
+					<a href="/loja?sort=newest" class="nav-link" data-nav="newest">Novidades</a>
+				</nav>
+			</div>
+			<div class="header-right">
+				<button type="button" class="header-action-btn" id="search-toggle" aria-label="Pesquisar" aria-expanded="false">
+					<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+					<span class="action-label">Buscar</span>
+				</button>
+				<a href="/conta" class="header-action-btn desktop-only" aria-label="Minha conta" title="{{if gt .CustomerID 0}}Olá, {{.CustomerName}}{{else}}Entrar{{end}}">
+					<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+					<span class="action-label">Conta</span>
+				</a>
+				<a href="/carrinho" class="header-action-btn desktop-only" aria-label="Carrinho">
+					<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+					<span class="action-label">Sacola</span>
+					<span class="cart-badge" data-cart-count {{if not (gt .CartCount 0)}}style="display:none"{{end}}>{{.CartCount}}</span>
+				</a>
+				<button type="button" class="header-action-btn mobile-only" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+				</button>
+			</div>
+		</div>
+	</div>
+</header>
+
+{{if or .FlashError .FlashSuccess .FlashInfo}}
+<div class="flash-stack" role="status">
+	{{if .FlashError}}<div class="flash flash--error">{{.FlashError}}</div>{{end}}
+	{{if .FlashSuccess}}<div class="flash flash--success">{{.FlashSuccess}}</div>{{end}}
+	{{if .FlashInfo}}<div class="flash flash--info">{{.FlashInfo}}</div>{{end}}
+</div>
+{{end}}
+
+<div class="search-modal-overlay" id="search-overlay" hidden>
+	<div class="search-modal-container">
+		<div class="search-modal-content">
+			<div class="search-modal-header">
+				<span class="search-modal-title">Pesquisar Produtos</span>
+				<button type="button" class="search-modal-close" id="search-close" aria-label="Fechar pesquisa">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+				</button>
+			</div>
+			<form action="/loja" method="get" class="search-modal-bar" role="search">
+				<svg class="search-modal-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+				<input type="search" name="q" id="search-input" class="search-modal-input" placeholder="Pesquisar na loja..." autocomplete="off">
+				<button type="submit" class="btn btn-primary">Pesquisar</button>
+			</form>
+		</div>
+	</div>
+</div>
+
+<div class="drawer-overlay" id="mobile-menu" hidden>
+	<div class="drawer-content drawer-left">
+		<div class="drawer-header">
+			<a href="/" class="brand-logo">
+				<span class="brand-name" style="font-size: 1.1rem;">VESTRA</span>
+			</a>
+			<button type="button" class="header-action-btn" id="menu-close" aria-label="Fechar menu">
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+			</button>
+		</div>
+		<div class="drawer-body">
+			<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+				<div style="display: flex; flex-direction: column; gap: 0.85rem; border-bottom: 1px solid var(--border-light); padding-bottom: 1.5rem;">
+					<a href="/" class="nav-link" data-nav="home">Início</a>
+					<a href="/loja" class="nav-link" data-nav="shop">Loja</a>
+					<a href="/categorias" class="nav-link" data-nav="categories">Categorias</a>
+					<a href="/loja?sort=newest" class="nav-link" data-nav="newest">Novidades</a>
+					<a href="/sobre" class="nav-link" data-nav="about">Sobre</a>
+				</div>
+				<div>
+					<span class="search-section-label">Categorias</span>
+					<div style="display: flex; flex-direction: column; gap: 0.75rem;">
+						{{range .NavCategories}}
+						<a href="/categorias/{{.Slug}}" style="font-size: 13px; color: var(--text-secondary);">{{.Name}}</a>
+						{{end}}
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="drawer-footer">
+			<a href="/carrinho" class="btn btn-outline btn-full" style="margin-bottom: 0.5rem;">Ver carrinho{{if gt $.CartCount 0}} ({{$.CartCount}}){{end}}</a>
+			{{if gt $.CustomerID 0}}
+			<a href="/conta" class="btn btn-primary btn-full" style="margin-bottom: 0.5rem;">Olá, {{$.CustomerName}}</a>
+			<form action="/sair" method="post">
+				<button type="submit" class="btn btn-outline btn-full">Sair da conta</button>
+			</form>
+			{{else}}
+			<a href="/entrar" class="btn btn-primary btn-full">Entrar / Criar conta</a>
+			{{end}}
+		</div>
+	</div>
+</div>
+{{end}}
